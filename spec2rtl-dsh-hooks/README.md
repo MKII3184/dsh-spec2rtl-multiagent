@@ -65,6 +65,8 @@ Dùng launcher [dsh-spec2rtl-multiagent.cmd](../dsh-spec2rtl-multiagent.cmd) (sa
 
 ## 4. Sử dụng CLI phụ trợ & Chạy kiểm thử
 
+*(Chạy các lệnh sau từ thư mục gốc repository:)*
+
 ```bash
 node spec2rtl-dsh-hooks/scripts/spec2rtl-cli.mjs init --target native_sv --cwd /path/to/hardware-project
 node spec2rtl-dsh-hooks/scripts/spec2rtl-cli.mjs status --cwd /path/to/hardware-project

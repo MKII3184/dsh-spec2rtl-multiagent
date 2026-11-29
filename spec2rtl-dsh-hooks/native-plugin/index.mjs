@@ -85,6 +85,14 @@ function resolveAgentRole(ctx, agent, explicitName = '') {
   if (typeof projPreset === 'string' && KNOWN_ROLES.has(projPreset)) return projPreset;
 
   const presetSvc = ctx.get?.('agentPresets');
+  if (presetSvc?.composedPreset && agent?.ctx) {
+    try {
+      const p = presetSvc.composedPreset(agent.ctx);
+      if (typeof p === 'string' && KNOWN_ROLES.has(p)) return p;
+    } catch {
+      // Ignore context preset lookup miss
+    }
+  }
   if (presetSvc?.projection?.stateOf && agent?.session) {
     try {
       const p = presetSvc.projection.stateOf(agent.session);

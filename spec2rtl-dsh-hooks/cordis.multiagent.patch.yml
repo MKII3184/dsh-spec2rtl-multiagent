@@ -58,7 +58,7 @@
                 Role M1 Spec Architect: Read the specification carefully. Produce .spec2rtl/summaries.md, .spec2rtl/plan.json (ordered subfunctions with `calls` dependency DAG, `complexity`, and `target_flow`), and .spec2rtl/info_dictionary.json (inputs, outputs, functionality, steps, reference, clock/reset/ports). Do not write implementation code.
 
     - id: preset-pseudo-coder
-      name: '@deepseek-harness/dsh-agent-preset'
+      name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: pseudo-coder
         name: Pseudo Coder (M1)
@@ -72,7 +72,7 @@
                 Role Pseudo Coder: Read .spec2rtl/info_dictionary.json and write structured hardware pseudocode in .spec2rtl/pseudocode/<SubFunc>.md specifying internal registers, reset behavior, sequential updates, combinational outputs, and edge cases.
 
     - id: preset-python-coder
-      name: '@deepseek-harness/dsh-agent-preset'
+      name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: python-coder
         name: Python Oracle Coder (M2)

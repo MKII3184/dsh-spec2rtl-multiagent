@@ -268,7 +268,7 @@ async function runScenario(label, cmdPath, args, envExtra) {
       console.error('STDERR:', res.stderr);
     }
     assert.equal(res.code, 0, `${label} must exit 0`);
-    assert.equal(/disabling profile plugin/i.test(res.stderr + res.stdout), false, 'Must not disable any plugin');
+    assert.equal(/did not activate|disabling profile plugin|failed to import/i.test(res.stderr + res.stdout), false, 'Must not disable or fail any plugin');
 
     if (recordedMainRequests.length < 6) {
       console.error('DEBUG SHORT RUN STDERR:', res.stderr);
@@ -454,12 +454,18 @@ async function runScenarioMultiagentNativeSv(tempHome) {
       console.error('Scenario C STDERR:', res.stderr);
     }
     assert.equal(res.code, 0, 'Scenario C must exit 0');
+    assert.equal(/did not activate|disabling profile plugin|failed to import/i.test(res.stderr + res.stdout), false, `Scenario C must activate all presets/plugins without warnings:\n${res.stderr}`);
     assert.ok(recorded.length >= 4);
 
     // Check mounted tools visible to LLM include Ralph, Subagent presets, ApplyPatch & custom EDA tools
     const toolNames = new Set((recorded[0].tools || []).map((t) => t.name));
     for (const expected of ['spec2rtl_status', 'spec2rtl_rag_query', 'python_golden_test', 'cpp_diff_test', 'vcd_inspect', 'rtl_lint', 'rtl_sim', 'yosys_synth', 'apply_patch', 'subagent', 'ralph']) {
       assert.ok(toolNames.has(expected), `Expected mounted tool "${expected}" in Scenario C`);
+    }
+    const subagentTool = (recorded[0].tools || []).find((t) => t.name === 'subagent');
+    const subagentJson = JSON.stringify(subagentTool || {});
+    for (const presetId of ['spec2rtl-orchestrator', 'spec-architect', 'pseudo-coder', 'python-coder', 'coder-workhorse', 'cross-auditor']) {
+      assert.ok(subagentJson.includes(presetId), `Expected active preset "${presetId}" in subagent schema`);
     }
 
     // Confirm runtime PromptContext contains Pinned Contract on step 1 while static system prefix stays KV-cache stable!
