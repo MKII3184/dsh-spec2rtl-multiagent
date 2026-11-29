@@ -2,7 +2,8 @@
 
 > Hệ thống tùy biến **DeepSeek Harness (`dsh`)** theo quy trình 4 giai đoạn của bài báo **Spec2RTL-Agent (`arXiv:2506.13905`)**, nâng cấp với **Dual-Mode (`hls_cpp` | `native_sv` | `dual`)**, **Wave DAG Scheduler**, **Interface Contract Lock (KV-Cache safe)**, **6 Role Presets + Ralph Loop**, **RAG Bridge ($K \le 2$)** và **VCD Delta Inspector**.
 
-* 📄 **Báo cáo chi tiết tích hợp 5 mảng của nhóm, các sai lệch đã sửa & lộ trình chạy thực tế:** [docs/TEAM_INTEGRATION_AND_AUDIT_REPORT.md](./docs/TEAM_INTEGRATION_AND_AUDIT_REPORT.md)
+* 📄 **Báo cáo tích hợp 5 mảng của nhóm, các sai lệch đã sửa & lộ trình chạy thực tế:** [docs/TEAM_INTEGRATION_AND_AUDIT_REPORT.md](./docs/TEAM_INTEGRATION_AND_AUDIT_REPORT.md)
+* 🛡️ **Báo cáo kỹ thuật chuyên sâu bộ Hook & Native Cordis Plugin:** [docs/HOOK_SYSTEM_TECHNICAL_REPORT.md](./docs/HOOK_SYSTEM_TECHNICAL_REPORT.md)
 * ⚙️ **Hướng dẫn chi tiết Hook & CLI nội bộ:** [spec2rtl-dsh-hooks/README.md](./spec2rtl-dsh-hooks/README.md)
 
 ---
@@ -41,7 +42,8 @@ dsh-spec2rtl-multiagent/
 │   ├── test-dsh-cordis.mjs               # Kiểm thử Cordis bridge @deepseek-ai/dsh-hooks-claude-code
 │   └── test-dsh-headless-e2e.mjs         # E2E headless spawning dsh.cmd (Scenarios A, B, C với Mock SSE Server)
 └── docs/
-    └── TEAM_INTEGRATION_AND_AUDIT_REPORT.md
+    ├── TEAM_INTEGRATION_AND_AUDIT_REPORT.md
+    └── HOOK_SYSTEM_TECHNICAL_REPORT.md
 ```
 
 ---

@@ -282,6 +282,13 @@ test('DAG Wave Scheduler, Role Guards, Contract Lock, and Native SV Dual-Mode wo
       assert.notEqual(svPre.stdoutJson?.hookSpecificOutput?.permissionDecision, 'deny');
       assert.notEqual(svPre.stdoutJson?.hookSpecificOutput?.permissionDecision, 'ask');
 
+      // Preset role `coder-workhorse` is scoped: allowed .sv/.cpp, blocked from editing .py or plan.json
+      const whSv = handleHookEvent('PreToolUse', { cwd, agent_role: 'coder-workhorse', tool_name: 'write', tool_input: { file_path: `rtl/${snake}.sv` } });
+      assert.notEqual(whSv.stdoutJson?.hookSpecificOutput?.permissionDecision, 'deny');
+      const whPy = handleHookEvent('PreToolUse', { cwd, agent_role: 'coder-workhorse', tool_name: 'write', tool_input: { file_path: `src/${snake}.py` } });
+      assert.equal(whPy.stdoutJson?.hookSpecificOutput?.permissionDecision, 'deny');
+      assert.match(whPy.stdoutJson?.hookSpecificOutput?.permissionDecisionReason, /Role Guard.*coder-workhorse/i);
+
       writeAbs(cwd, `rtl/${snake}.sv`, `module ${snake}(); endmodule`);
       handleHookEvent('PostToolUse', { cwd, agent_role: 'verilog-coder', tool_name: 'write', tool_input: { file_path: `rtl/${snake}.sv` }, tool_response: 'ok' });
       handleHookEvent('PostToolUse', { cwd, tool_name: 'rtl_sim', tool_input: { files: [`rtl/${snake}.sv`] }, tool_response: 'ALL TESTS PASSED\n[exit code: 0]' });

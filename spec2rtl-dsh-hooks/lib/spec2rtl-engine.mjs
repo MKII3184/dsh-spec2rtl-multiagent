@@ -815,6 +815,10 @@ function checkRoleAccess(agentRole, fileRole) {
     if (!['spec2rtl_meta', 'rtl_code', 'cpp_test', 'test_file', 'other'].includes(fileRole)) {
       return `Role "verilog-coder" may only edit SystemVerilog/Verilog RTL and testbenches, not "${fileRole}".`;
     }
+  } else if (r === 'coder-workhorse') {
+    if (!['spec2rtl_meta', 'cpp_impl', 'cpp_hls', 'rtl_code', 'cpp_test', 'test_file', 'other'].includes(fileRole)) {
+      return `Role "coder-workhorse" may only edit C++/HLS/SystemVerilog implementations and testbenches, not "${fileRole}".`;
+    }
   }
   return null;
 }

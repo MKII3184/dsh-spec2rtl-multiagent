@@ -481,6 +481,7 @@ async function runScenarioMultiagentNativeSv(tempHome) {
 
 async function main() {
   const tempNativeHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-native-home-'));
+  const repoDshHome = path.join(repoRoot, '.dsh');
   const dshSpec2rtlCmd = path.join(repoRoot, 'dsh-spec2rtl.cmd');
   const dshCmd = path.join(dshBinRoot, 'node_modules', '.bin', 'dsh.cmd');
   const nativePatch = path.join(repoRoot, 'spec2rtl-dsh-hooks', 'cordis.native.patch.yml');
@@ -490,7 +491,7 @@ async function main() {
       'Scenario A (dsh-spec2rtl.cmd + hooks.json)',
       `"${dshSpec2rtlCmd}"`,
       ['headless', '"Implement AES specification from aes_spec.pdf"', '--json'],
-      { DSH_HOME: path.join(repoRoot, '.dsh') }
+      { DSH_HOME: repoDshHome }
     );
 
     // Scenario B: Native Cordis plugin in DEFAULT workspace-write mode (NO DSH_PERMISSION_MODE override!)
@@ -514,6 +515,9 @@ async function main() {
     console.log('\nALL REAL DSH HEADLESS E2E SCENARIOS PASSED!');
   } finally {
     fs.rmSync(tempNativeHome, { recursive: true, force: true });
+    for (const runtimeEntry of ['.anonymous-user-id', 'profiles', 'storages', 'sessions']) {
+      fs.rmSync(path.join(repoDshHome, runtimeEntry), { recursive: true, force: true });
+    }
   }
 }
 

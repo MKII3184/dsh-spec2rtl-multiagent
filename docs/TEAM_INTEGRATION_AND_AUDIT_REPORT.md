@@ -12,7 +12,7 @@
 | **Workflow & Multi-Agent** | **Duy Trường & Nga** | `bao_cao_workflow_spec2rtl_dsh.md`, kiến trúc Hybrid Multi-Agent + DAG |
 | **RAG, VCD & Guardrails** | **Thảo** | `verilog-rag/rag/{MASTER_SYSTEM_SPEC,STEP_1..5,SUBAGENT_1..3}.md` |
 | **Skills** | **Bích** | `readable-verilog-hls-skills/{SKILL,01..04/SKILL}.md` |
-| **Hook System & Tích hợp Runtime** | **Minh** | `spec2rtl-dsh-hooks/` + báo cáo bộ hook trên Windows |
+| **Hook System & Tích hợp Runtime** | **Minh** | [spec2rtl-dsh-hooks/](../spec2rtl-dsh-hooks/README.md) & [Báo cáo kỹ thuật bộ Hook](./HOOK_SYSTEM_TECHNICAL_REPORT.md) |
 
 ---
 
@@ -26,9 +26,9 @@
   * Quyết định chiến lược **Dual-Mode** (`hls_cpp` kế thừa bài báo + `native_sv` viết SystemVerilog trực tiếp) và **Monotonic Guard** (`ctx.tools.guard()`).
 * **Các điểm sai lệch / giới hạn API thực tế trên `@deepseek-ai/dsh@0.2.2-rc.5` đã phát hiện & sửa:**
   1. **Cập nhật Pinned Contract giữa chừng trong cùng 1 turn (`section` vs `context`):** Tài liệu checkpoint đề xuất dùng `ctx.systemPrompt.section()` cho `Pinned Contract` động. Khi kiểm tra trực tiếp `@deepseek-ai/dsh-system-prompt@0.2.2-rc.5`, `section()` chỉ evaluate lúc `assemble()` đầu lượt (và được giữ bất biến khi gọi `refreshContext()` để bảo vệ KV-cache `system`). Do đó, nếu `.spec2rtl/info_dictionary.json` vừa được sinh ở Step 0, Step 1 ngay sau đó sẽ **không** thấy được contract nếu dùng `section()`.
-     * **Cách đã sửa:** Giữ chỉ dẫn vai trò tĩnh của preset bằng `systemPrompt.section()`, còn hợp đồng động `<spec2rtl_pinned_contract>` được đăng ký qua **`systemPrompt.context({ name: 'spec2rtl:contract', order: 190, required: true, interpolate: false })`** trong `spec2rtl-dsh-hooks/native-plugin/index.mjs` — vừa giữ nguyên prefix KV-cache của `system`, vừa tự refresh trên **mọi LLM step** và tái dựng khi compaction.
+     * **Cách đã sửa:** Giữ chỉ dẫn vai trò tĩnh của preset bằng `systemPrompt.section()`, còn hợp đồng động `<spec2rtl_pinned_contract>` được đăng ký qua **`systemPrompt.context({ name: 'spec2rtl:contract', order: 190, required: true, interpolate: false })`** trong [native-plugin/index.mjs](../spec2rtl-dsh-hooks/native-plugin/index.mjs) — vừa giữ nguyên prefix KV-cache của `system`, vừa tự refresh trên **mọi LLM step** và tái dựng khi compaction.
   2. **Thứ tự khởi động Cordis khi `inject = []`:** Plugin tùy chọn khai báo `export const inject = []` có thể chạy `apply(ctx)` trước khi `tools` hoặc `systemPrompt` mount xong. Gọi `ctx.get(...)` một lần lúc init sẽ trượt. Đã sửa sang lazy optional injection bằng `ctx.inject(['tools'], ...)` và `ctx.inject(['systemPrompt'], ...)`.
-  3. **Quy tắc chống rò rỉ Service (`leakedServices`) trong `dsh-agent-preset-registry`:** Preset plugin (`native-plugin/role-preset.mjs`) chỉ được phép làm Consumer gọi `ctx.systemPrompt.section()`, không được nạp Service provider (như `dsh-system-prompt`) vào phạm vi preset.
+  3. **Quy tắc chống rò rỉ Service (`leakedServices`) trong `dsh-agent-preset-registry`:** Preset plugin ([native-plugin/role-preset.mjs](../spec2rtl-dsh-hooks/native-plugin/role-preset.mjs)) chỉ được phép làm Consumer gọi `ctx.systemPrompt.section()`, không được nạp Service provider (như `dsh-system-prompt`) vào phạm vi preset.
   4. **Chuẩn hóa tên artifact & công cụ theo code thật:** Tài liệu định hướng gọi `rtl-core/`, `.rtl-harness/dictionary.json`, `tool-ask-user`, `dsh plugin add`; bản tích hợp chuẩn hóa thống nhất theo hệ sinh thái hook tại `.spec2rtl/info_dictionary.json`, `lib/` + `native-plugin/` và overlay `--patch cordis.multiagent.patch.yml`.
 
 ---
@@ -55,9 +55,9 @@
   * Tiêu chuẩn đóng băng cho `native_sv` (Lint + Sim + Synth + Interface match) và Monotonic Guard.
 * **Các điểm sai lệch / thiếu sót kỹ thuật đã phát hiện & sửa:**
   1. **Code mẫu TypeScript trong `STEP_2` và `STEP_5` không khớp API thật của `dsh@0.2.2-rc.5`:**
-     * Giả mã viết `session.lastUserMessage`, `session.state.get/set(...)`, `session.injectSystemNotice(...)`, `session.appendAssistantMessage(...)` — các API này **không tồn tại** trên event payload của Cordis `dsh@0.2.2-rc.5`. Bản thật dùng `{ agent, messages, signal }`, lưu state bền vững ở `.spec2rtl/state.json`, inject context động ở `agent/pre-step` hoặc `agent.inject(...)` kèm `id: randomUUID()` và `source: { kind: 'spec2rtl-workflow' }`.
+     * Giả mã viết `session.lastUserMessage`, `session.state.get/set(...)`, `session.injectSystemNotice(...)`, `session.appendAssistantMessage(...)` — các API này **không tồn tại** trên event payload của Cordis `dsh@0.2.2-rc.5`. Bản thật dùng `{ agent, messages, signal }`, lưu state bền vững ở `.spec2rtl/state.json`, nối message vào `{ ...downstream, messages: [...downstream.messages, ...injected] }` ở `agent/pre-step` (hoặc gọi `agent.inject(...)`) kèm `id: randomUUID()` và `source: { kind: 'spec2rtl-workflow' }`.
      * Giả mã `agent/turn-stopping` viết `return false` để chặn dừng. Thực tế `dsh` dùng **`agent.steer(...)`** đẩy tin nhắn điều hướng vào inbox của agent và kết hợp trần `max_stop_blocks` / `max_auto_retries` để chuyển sang Choice 4 (hỏi kỹ sư), tránh vòng lặp vô hạn khi thiếu công cụ EDA trên máy.
-  2. **Thiếu mã nguồn & dữ liệu thực thi:** Bộ tài liệu `verilog-rag` mới dừng ở đặc tả `.md` (và bản sao `CHECKPOINT_DSH_SPEC2RTL.md`), chưa có module retriever hay tập dữ liệu Verilog đi kèm. Đã viết mới hoàn chỉnh [rag-bridge.mjs](file:///D:/deepseek-harness/spec2rtl-dsh-hooks/lib/rag-bridge.mjs) (hỗ trợ `SPEC2RTL_RAG_URL` HTTP, `SPEC2RTL_RAG_CMD` CLI và local BM25 fallback đọc `.spec2rtl/rag_corpus/`) và [vcd-inspector.mjs](file:///D:/deepseek-harness/spec2rtl-dsh-hooks/lib/vcd-inspector.mjs).
+  2. **Thiếu mã nguồn & dữ liệu thực thi:** Bộ tài liệu `verilog-rag` mới dừng ở đặc tả `.md` (và bản sao `CHECKPOINT_DSH_SPEC2RTL.md`), chưa có module retriever hay tập dữ liệu Verilog đi kèm. Đã viết mới hoàn chỉnh [rag-bridge.mjs](../spec2rtl-dsh-hooks/lib/rag-bridge.mjs) (hỗ trợ `SPEC2RTL_RAG_URL` HTTP, `SPEC2RTL_RAG_CMD` CLI và local BM25 fallback đọc `.spec2rtl/rag_corpus/`) và [vcd-inspector.mjs](../spec2rtl-dsh-hooks/lib/vcd-inspector.mjs).
   3. **Đồng bộ tên file & cơ chế:** Thống nhất `dictionary.json` $\rightarrow$ `.spec2rtl/info_dictionary.json`, `rtl_frozen` $\rightarrow$ trạng thái `contract_locked` & Dual-Mode gate, và `systemPrompt.section` $\rightarrow$ `systemPrompt.context`.
 
 ---
@@ -68,7 +68,7 @@
   * Cấu trúc **Progressive Disclosure**: 1 root orchestrator `SKILL.md` định tuyến 4 sub-skills theo từng giai đoạn, tránh nạp thừa hướng dẫn.
   * Phân tier `complexity` (`simple` | `complex` | `parameterized`), quy tắc **KV-Cache** (không sửa System Prompt giữa chừng, nối lỗi gọn vào user/tool feedback), *Structured Error Extraction*, và giới hạn lặp (`max_local_retries` / `max_backtracks`).
   * Yêu cầu kiểm chứng dựa trên bằng chứng tool thực tế (*Evidence First*), không tự tin vào LLM self-assessment.
-* **Các điểm sai lệch so với bài báo gốc & harness đã sửa trong [SKILL.md](file:///D:/deepseek-harness/.dsh/skills/spec2rtl-verilog-hls/SKILL.md):**
+* **Các điểm sai lệch so với bài báo gốc & harness đã sửa trong [SKILL.md](../.dsh/skills/spec2rtl-verilog-hls/SKILL.md):**
   1. **Đảo thứ tự Phase 3 và Phase 4:** Bộ skill ban đầu đặt `03-code-optimization-conversion` trước `04-adaptive-reflection`, ngược với bài báo `Spec2RTL-Agent` và Hook Engine (nơi Reflection là Stage 3 phục vụ xử lý lỗi trong quá trình Coding trước khi sang Stage 4 Optimization & Conversion). Đã chuẩn hóa lại thành **`03-adaptive-reflection` (Stage 3)** và **`04-code-optimization-conversion` (Stage 4)**.
   2. **Tên artifact & script ngoài không tồn tại trong harness:** Skill gốc tham chiếu `artifacts/phase1/spec.json`, `subfuncs_plan.json`, `lessons_learned.json` và lệnh `python -m scripts.python.validation.generated_deliverable_gate` (không tồn tại trong DSH). Đã đổi toàn bộ sang đường dẫn thật của engine: `.spec2rtl/summaries.md`, `.spec2rtl/plan.json`, `.spec2rtl/info_dictionary.json`, `.spec2rtl/prompt_lessons.json`.
   3. **Model & Compiler cứng:** Skill gốc gắn cứng `deepseek-reasoner` / `deepseek-chat` và chỉ nhắc `clang++`; đã chỉnh tương thích DSH preset routing (`modelSelection: true`) + hỗ trợ `g++`/`clang++` trên Windows (`cpp_diff_test`), đồng thời bổ sung quy trình nhánh **`native_sv`** song song `hls_cpp`.
@@ -83,8 +83,10 @@
   1. Căn chỉnh version `@deepseek-ai/dsh-hooks-claude-code` & `@deepseek-ai/dsh-hook-protocol` về `0.2.2-rc.5` (khắc phục lỗi tự disable `0.0.1-rc.5` từ npm `latest`).
   2. Khắc phục lỗi Format v4 (`source.kind: 'spec2rtl-workflow'`) và cấp `randomUUID()` cho mọi message inject vào `ReactLoopInbox`.
   3. Tách rõ `cpp_compile` vs `cpp_build_test`, sửa regex `\b` sau `g++`/`clang++`, chặn đánh dấu pass nhầm với `pip install pytest` hay `cmake --build`, bỏ chặn nhầm `str_replace_editor (view)`, tránh va chạm tên con (`Sub` vs `SubBytes`).
-  4. Mở rộng từ single-agent HLS sang **Dual-Mode (`hls_cpp`/`native_sv`/`dual`) + Wave DAG + Role Guards + 8 Custom EDA Tools (`eda-tools.mjs`) + Pinned `systemPrompt.context`**.
-  5. Khắc phục lỗi portability trên đường dẫn Windows chứa dấu cách: đổi lệnh trong `hooks.json` từ nháy kép `\"${CLAUDE_PLUGIN_ROOT}/...\"` sang nháy đơn `'${CLAUDE_PLUGIN_ROOT}/...'` để `dsh-pwsh-sandbox` không cắt chuỗi theo khoảng trắng, sửa `configure-paths.mjs`, và bổ sung fallback `DSH_ROOT` + `createRequire` trong `eda-tools.mjs` / `role-preset.mjs`.
+  4. Mở rộng từ single-agent HLS sang **Dual-Mode (`hls_cpp`/`native_sv`/`dual`) + Wave DAG + Role Guards (đồng bộ tên preset `coder-workhorse` và `spec2rtl-orchestrator` giữa `cordis.multiagent.patch.yml`, `KNOWN_ROLES`, và `checkRoleAccess()`) + 8 Custom EDA Tools ([eda-tools.mjs](../spec2rtl-dsh-hooks/native-plugin/eda-tools.mjs)) + Pinned `systemPrompt.context`**.
+  5. Khắc phục lỗi portability trên đường dẫn Windows chứa dấu cách: đổi lệnh trong [hooks.json](../spec2rtl-dsh-hooks/hooks.json) từ nháy kép `\"${CLAUDE_PLUGIN_ROOT}/...\"` sang nháy đơn `'${CLAUDE_PLUGIN_ROOT}/...'` để `dsh-pwsh-sandbox` không cắt chuỗi theo khoảng trắng, sửa [configure-paths.mjs](../scripts/configure-paths.mjs), và bổ sung fallback `DSH_ROOT` + `createRequire` trong [eda-tools.mjs](../spec2rtl-dsh-hooks/native-plugin/eda-tools.mjs) / [role-preset.mjs](../spec2rtl-dsh-hooks/native-plugin/role-preset.mjs).
+
+Chi tiết kiến trúc & kiểm thử gốc của hệ thống hook được ghi nhận thêm trong [HOOK_SYSTEM_TECHNICAL_REPORT.md](./HOOK_SYSTEM_TECHNICAL_REPORT.md).
 
 ---
 

@@ -48,27 +48,27 @@ spec2rtl-dsh-hooks/
 > Cài đúng phiên bản đồng bộ `@deepseek-ai/dsh@0.2.2-rc.5` và `@deepseek-ai/dsh-hooks-claude-code@0.2.2-rc.5`.
 
 ### Chế độ khuyên dùng: Multi-Agent Dual-Mode + Ralph (`cordis.multiagent.patch.yml`)
-Dùng launcher `D:\deepseek-harness\dsh-spec2rtl-multiagent.cmd` (hoặc truyền `--patch` trỏ tới `cordis.multiagent.patch.yml`) để kích hoạt:
+Dùng launcher [dsh-spec2rtl-multiagent.cmd](../dsh-spec2rtl-multiagent.cmd) (sau khi đã chạy `npm run configure` ở thư mục gốc repo) hoặc truyền `--patch ./spec2rtl-dsh-hooks/cordis.multiagent.patch.yml` để kích hoạt:
 - **6 Agent Presets**: `spec2rtl-orchestrator`, `spec-architect`, `pseudo-coder`, `python-coder`, `coder-workhorse`, `cross-auditor` (`modelSelection: true`).
 - **8 EDA & RAG Tools** (`spec2rtl_status`, `spec2rtl_rag_query`, `python_golden_test`, `cpp_diff_test`, `vcd_inspect`, `rtl_lint`, `rtl_sim`, `yosys_synth`) + `apply_patch` + `ralph`.
 - **Biến môi trường tùy chọn cho RAG Bridge**: `SPEC2RTL_RAG_URL`, `SPEC2RTL_RAG_CMD`, `SPEC2RTL_RAG_TIMEOUT_MS` (mặc định 1200ms).
 
 ```bash
-D:\deepseek-harness\dsh-spec2rtl-multiagent.cmd --dump-config
+.\dsh-spec2rtl-multiagent.cmd --dump-config
 ```
 
 ### Chế độ Native Single-Agent (`cordis.native.patch.yml`) & Command Hooks (`hooks.json`)
-- Native single-agent: `--patch "D:/deepseek-harness/spec2rtl-dsh-hooks/cordis.native.patch.yml"` (chạy ổn định trên `workspace-write`).
-- Command hooks: dùng `D:\deepseek-harness\dsh-spec2rtl.cmd` (tự bật `DSH_PERMISSION_MODE=danger-full-access`).
+- Native single-agent: `.\node_modules\.bin\dsh.cmd --profile headless --patch ".\spec2rtl-dsh-hooks\cordis.native.patch.yml"` (chạy ổn định trên `workspace-write`).
+- Command hooks: dùng [dsh-spec2rtl.cmd](../dsh-spec2rtl.cmd) (tự bật `DSH_PERMISSION_MODE=danger-full-access`).
 
 ---
 
 ## 4. Sử dụng CLI phụ trợ & Chạy kiểm thử
 
 ```bash
-node "D:/deepseek-harness/spec2rtl-dsh-hooks/scripts/spec2rtl-cli.mjs" init --target native_sv --cwd /path/to/hardware-project
-node "D:/deepseek-harness/spec2rtl-dsh-hooks/scripts/spec2rtl-cli.mjs" status --cwd /path/to/hardware-project
-node --test "D:/deepseek-harness/spec2rtl-dsh-hooks/tests/*.test.mjs"
-node "D:/deepseek-harness/test-dsh-cordis.mjs"
-node "D:/deepseek-harness/test-dsh-headless-e2e.mjs"
+node spec2rtl-dsh-hooks/scripts/spec2rtl-cli.mjs init --target native_sv --cwd /path/to/hardware-project
+node spec2rtl-dsh-hooks/scripts/spec2rtl-cli.mjs status --cwd /path/to/hardware-project
+npm test
+npm run test:cordis
+npm run test:e2e
 ```

@@ -37,9 +37,11 @@ const PLUGIN_SOURCE = {
 };
 
 const KNOWN_ROLES = new Set([
+  'spec2rtl-orchestrator',
   'spec-architect',
   'pseudo-coder',
   'python-coder',
+  'coder-workhorse',
   'cpp-hls-coder',
   'verilog-coder',
   'cross-auditor',
