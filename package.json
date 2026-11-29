@@ -1,0 +1,20 @@
+{
+  "name": "dsh-spec2rtl-multiagent",
+  "version": "2.0.0",
+  "description": "Custom DeepSeek Harness (dsh@0.2.2-rc.5) Dual-Mode Multi-Agent + Ralph Loop for Spec2RTL-Agent hardware RTL generation",
+  "type": "commonjs",
+  "scripts": {
+    "configure": "node scripts/configure-paths.mjs",
+    "dump-config": "node scripts/configure-paths.mjs && dsh --profile headless --patch ./spec2rtl-dsh-hooks/cordis.multiagent.patch.yml --dump-config",
+    "test": "node --test spec2rtl-dsh-hooks/tests/*.test.mjs",
+    "test:cordis": "node tests/test-dsh-cordis.mjs",
+    "test:e2e": "node tests/test-dsh-headless-e2e.mjs",
+    "test:all": "npm run configure && npm test && npm run test:cordis && npm run test:e2e"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": "^0.2.2-rc.5",
+    "@deepseek-ai/dsh-hook-protocol": "^0.2.2-rc.5",
+    "@deepseek-ai/dsh-hooks-claude-code": "^0.2.2-rc.5"
+  },
+  "license": "MIT"
+}

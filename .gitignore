@@ -1,0 +1,11 @@
+node_modules/
+.spec2rtl/
+.dsh/sessions/
+.dsh/profiles/
+.dsh/storages/
+.dsh/.anonymous-user-id
+.dsh/cache/
+*.log
+tmp/
+.DS_Store
+Thumbs.db

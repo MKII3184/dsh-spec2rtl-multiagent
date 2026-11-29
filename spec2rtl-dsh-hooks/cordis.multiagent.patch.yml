@@ -1,0 +1,133 @@
+# Spec2RTL Dual-Mode Multi-Agent + Ralph Loop Bundle Overlay for DeepSeek Harness (>= 0.2.2-rc.5)
+# Kết hợp:
+#   1. Native Cordis Plugin (Pinned Contract + DAG Wave Gates + RAG Bridge + EDA/VCD Tools)
+#   2. Multi-Agent Presets (spec2rtl-orchestrator, spec-architect, pseudo-coder, python-coder, coder-workhorse, cross-auditor)
+#   3. Agent Team DAG task board + Ralph Loop (@deepseek-ai/dsh-experimental-ralph-bundle)
+#   4. ApplyPatch tool enabled in dsh-tool-fs
+
+- id: tool-fs
+  config:
+    applyPatch: true
+
+- id: tool-subagent
+  config:
+    provider: spawn
+    toolName: subagent
+    modelSelection: true
+    modelDiscovery: true
+    allowedAgentPresets:
+      - spec2rtl-orchestrator
+      - spec-architect
+      - pseudo-coder
+      - python-coder
+      - coder-workhorse
+      - cross-auditor
+
+- insert:
+    - id: agent-preset-registry
+      name: '@deepseek-ai/dsh-agent-preset-registry'
+      config:
+        default: spec2rtl-orchestrator
+
+    - id: preset-spec2rtl-orchestrator
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: spec2rtl-orchestrator
+        name: Spec2RTL Orchestrator
+        description: Coordinates Spec2RTL Dual-Mode 4-stage pipeline, Wave DAG scheduling, and Ralph verification loops.
+        order: 10
+        plugins:
+          - name: 'C:/Users/24110/Downloads/New folder/dsh-spec2rtl-multiagent/spec2rtl-dsh-hooks/native-plugin/role-preset.mjs'
+            config:
+              role: spec2rtl-orchestrator
+              instructions: >-
+                You are the Spec2RTL-Agent Orchestrator. Enforce Stage 1 (summaries.md, plan.json with calls DAG & target_flow, info_dictionary.json) -> Stage 2 Wave-parallel Progressive Coding (Pseudocode -> Python -> C++/SystemVerilog) -> Stage 3 Adaptive Reflection -> Stage 4 Optimization/Conversion. Delegate role-specific subagents via `subagent` with `agent_preset` and use `tool-ralph` or `workflow-ptc` for fresh-context iterative loops.
+
+    - id: preset-spec-architect
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: spec-architect
+        name: Spec Architect (M1)
+        description: Reads hardware specifications and produces summaries.md, DAG plan.json (calls, complexity, target_flow), and Fig. 4 info_dictionary.json.
+        order: 20
+        plugins:
+          - name: 'C:/Users/24110/Downloads/New folder/dsh-spec2rtl-multiagent/spec2rtl-dsh-hooks/native-plugin/role-preset.mjs'
+            config:
+              role: spec-architect
+              instructions: >-
+                Role M1 Spec Architect: Read the specification carefully. Produce .spec2rtl/summaries.md, .spec2rtl/plan.json (ordered subfunctions with `calls` dependency DAG, `complexity`, and `target_flow`), and .spec2rtl/info_dictionary.json (inputs, outputs, functionality, steps, reference, clock/reset/ports). Do not write implementation code.
+
+    - id: preset-pseudo-coder
+      name: '@deepseek-harness/dsh-agent-preset'
+      config:
+        id: pseudo-coder
+        name: Pseudo Coder (M1)
+        description: Drafts hardware-structured algorithmic pseudocode in .spec2rtl/pseudocode/<name>.md separating registers, combinational logic, and reset behavior.
+        order: 30
+        plugins:
+          - name: 'C:/Users/24110/Downloads/New folder/dsh-spec2rtl-multiagent/spec2rtl-dsh-hooks/native-plugin/role-preset.mjs'
+            config:
+              role: pseudo-coder
+              instructions: >-
+                Role Pseudo Coder: Read .spec2rtl/info_dictionary.json and write structured hardware pseudocode in .spec2rtl/pseudocode/<SubFunc>.md specifying internal registers, reset behavior, sequential updates, combinational outputs, and edge cases.
+
+    - id: preset-python-coder
+      name: '@deepseek-harness/dsh-agent-preset'
+      config:
+        id: python-coder
+        name: Python Oracle Coder (M2)
+        description: Implements bit-accurate Python golden models, bounded random/fuzz test vectors, and verifies via python_golden_test / unittest / pytest.
+        order: 40
+        plugins:
+          - name: 'C:/Users/24110/Downloads/New folder/dsh-spec2rtl-multiagent/spec2rtl-dsh-hooks/native-plugin/role-preset.mjs'
+            config:
+              role: python-coder
+              instructions: >-
+                Role M2 Python Golden Oracle: Translate pseudocode into bit-accurate Python (mask every register arithmetic operation with explicit bitmasks) + unit/fuzz tests matching .spec2rtl/info_dictionary.json. Verify passing via `python_golden_test` or `python -m unittest`.
+
+    - id: preset-coder-workhorse
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: coder-workhorse
+        name: C++/Verilog Wave Worker (M3)
+        description: Translates verified Python golden models into synthesizable C++ HLS or SystemVerilog (.sv) matching Contract Lock & RAG idioms.
+        order: 50
+        plugins:
+          - name: 'C:/Users/24110/Downloads/New folder/dsh-spec2rtl-multiagent/spec2rtl-dsh-hooks/native-plugin/role-preset.mjs'
+            config:
+              role: coder-workhorse
+              instructions: >-
+                Role M3 C++/RTL Workhorse: Follow .spec2rtl/info_dictionary.json and retrieved <reference_hardware_pattern> strictly. Keep System Prompt static. In hls_cpp mode write synthesizable C++ (no dynamic allocation/recursion) and verify via `cpp_diff_test`; in native_sv mode write zero-latch SystemVerilog (.sv) and verify via `rtl_lint` + `rtl_sim`.
+
+    - id: preset-cross-auditor
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: cross-auditor
+        name: Cross-Auditor & Reflection Analyst (M4)
+        description: Independent cross-model auditor invoked after >=2 failures to inspect VCD deltas, diagnose root cause, and select Adaptive Reflection Choice 1..4.
+        order: 60
+        plugins:
+          - name: 'C:/Users/24110/Downloads/New folder/dsh-spec2rtl-multiagent/spec2rtl-dsh-hooks/native-plugin/role-preset.mjs'
+            config:
+              role: cross-auditor
+              instructions: >-
+                Role M4 Cross-Auditor: Inspect compact error excerpts, .spec2rtl/prompt_lessons.json, and `vcd_inspect` deltas. Avoid blind retries. Output explicit root cause and choose Adaptive Reflection Choice 1 (update info_dictionary), Choice 2 (backtrack previous Wave sub-function), Choice 3 (surgical fix current sub-function), or Choice 4 (human escalation).
+
+    - id: optional-ralph
+      name: cordis:group
+      group: true
+      isolate:
+        workflowEngine: true
+      config:
+        - id: optional-ralph-workflow
+          name: '@deepseek-ai/dsh-workflow-ptc'
+          config:
+            provider: spawn
+        - id: tool-ralph
+          name: '@deepseek-ai/dsh-tool-ralph'
+          config:
+            subagentProvider: spawn
+            maxRounds: 64
+
+    - id: spec2rtl-native
+      name: 'C:/Users/24110/Downloads/New folder/dsh-spec2rtl-multiagent/spec2rtl-dsh-hooks/native-plugin/index.mjs'

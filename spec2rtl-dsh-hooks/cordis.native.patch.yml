@@ -1,0 +1,7 @@
+# Native Cordis Plugin patch layer for DeepSeek Harness (dsh >= 0.2.2-rc.5)
+# Khuyen dung tren Windows vi chay truc tiep trong tien trinh DSH, khong qua pwsh-sandbox
+# va hoat dong trong moi che do quyen (read-only, workspace-write, danger-full-access).
+
+- insert:
+    - id: spec2rtl-native
+      name: 'C:/Users/24110/Downloads/New folder/dsh-spec2rtl-multiagent/spec2rtl-dsh-hooks/native-plugin/index.mjs'

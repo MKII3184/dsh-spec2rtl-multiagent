@@ -1,0 +1,14 @@
+﻿# DeepSeek Harness (dsh) profile patch layer
+# Đặt cấu hình này vào $DSH_HOME/profiles/<tên-profile>/cordis.patch.yml
+# hoặc $DSH_HOME/cordis.patch.yml
+#
+# Lưu ý: Kiểm tra cấu hình đã nạp bằng lệnh: dsh --profile <tên-profile> --dump-config
+
+- insert:
+    - id: hooks-spec2rtl
+      name: '@deepseek-ai/dsh-hooks-claude-code'
+      config:
+        configPath: 'C:/Users/24110/Downloads/New folder/dsh-spec2rtl-multiagent/spec2rtl-dsh-hooks/hooks.json'
+        pluginRoot: 'C:/Users/24110/Downloads/New folder/dsh-spec2rtl-multiagent/spec2rtl-dsh-hooks'
+        defaultTimeoutMs: 30000
+        stderrSummaryMaxChars: 500
